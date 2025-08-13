@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>O mu Bu mu? - En İyi Türk Yemekleri (32)</title>
+<style>
+  :root{--bg:#0b0b0f;--fg:#f7f7fb;--muted:#b8b8c7;--accent:#ffcc00;--card:#14141c;}
+  *{box-sizing:border-box} html,body{height:100%}
+  body{
+    margin:0;
+    background:#000 url('images/background.jpg') center/cover fixed no-repeat;
+    color:var(--fg);
+    font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;
+    min-height:100vh
+  }
+  .app{
+    width:min(1200px,96vw);
+    height:min(760px,94vh);
+    margin:3vh auto;
+    background:rgba(10,10,16,.82);
+    backdrop-filter: blur(8px);
+    border:1px solid #222433;
+    border-radius:22px;
+    box-shadow:0 10px 50px rgba(0,0,0,.6);
+    position:relative;
+    overflow:hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  header{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;border-bottom:1px solid #1c1e2e;gap:10px}
+  .logos{display:flex;align-items:center;gap:10px}
+  .logos img{height:90px;object-fit:contain}
+  h1{font-size:16px;margin:0}
+  .meta{font-size:12px;color:var(--muted)}
+  main{
+    padding:16px;
+    display:grid;
+    grid-template-rows: auto 1fr auto;
+    gap:14px;
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
+  }
+  .status{display:flex;align-items:center;justify-content:space-between;gap:12px}
+  .round{font-size:18px;font-weight:700}
+  .desc{color:var(--muted);font-size:13px}
+  .progress{height:8px;background:#141424;border:1px solid #232343;border-radius:999px;overflow:hidden;min-width:220px}
+  .bar{height:100%;width:0%;background:linear-gradient(90deg,#ffd84d,#ffb300);transition:width .25s ease}
+  .match{display:grid;grid-template-columns:1fr 40px 1fr;align-items:center;gap:14px;height:100%}
+  .vs{text-align:center;color:#aaa;font-weight:bold;font-size:18px}
+  .card{
+    background:var(--card);
+    border-radius:14px;
+    overflow:hidden;
+    display:flex;
+    flex-direction:column;
+    cursor:pointer;
+    border:2px solid transparent;
+    transition:border .25s ease,transform .25s ease;
+    height: calc(100% - 10px);
+  }
+  .card:hover{transform:scale(1.02)}
+  .card.selected{border-color:var(--accent)}
+  .thumb{flex:1;min-height:220px;background-size:cover;background-position:center}
+  .label{padding:10px;text-align:center;border-top:1px solid #1c1e2e}
+  .name{font-size:15px;font-weight:bold;margin-bottom:4px}
+  .tag{color:var(--muted);font-size:12px}
+  .controls{display:flex;align-items:center;gap:10px}
+  .btn{
+    background:#2a2a3a;
+    color:var(--fg);
+    border:none;
+    padding:8px 14px;
+    border-radius:8px;
+    cursor:pointer;
+    font-size:14px;
+  }
+  .btn.primary{background:var(--accent);color:#000;font-weight:bold}
+  .btn:disabled{opacity:.4;cursor:default}
+  .intro{position:absolute;inset:0;background:rgba(0,0,0,.9);display:flex;align-items:center;justify-content:center;flex-direction:column;text-align:center;padding:20px;z-index:10}
+  .intro.hidden{display:none}
+  .intro-logos img{height:80px;margin:0 6px}
+  .intro .hero{
+    width: 100%;
+    height: 300px;
+    background: url('images/resim_0.jpg') center center no-repeat;
+    background-size: contain;
+    margin-top: 10px;
+  }
+  .winner{
+    position:absolute; inset:0;
+    display:none; place-items:center;
+    background:radial-gradient(1200px 600px at 50% -10%,rgba(255,204,0,.18),transparent 60%), rgba(0,0,0,.85);
+    z-index:12;
+    padding:20px;
+  }
+  .winner.visible{display:grid}
+  .win-card{
+    width:min(900px,94%);
+    background:#11131a;
+    border:1px solid #2a2d3f;
+    border-radius:18px;
+    overflow:hidden;
+    box-shadow:0 20px 60px rgba(0,0,0,.6);
+  }
+  .win-hero{
+    height:360px;
+    background:#0e0f16 center/cover no-repeat;
+    position:relative;
+    display:flex; align-items:center; justify-content:center;
+    color:#9aa; font-size:14px;
+  }
+  .win-hero.has-image::after{ content:''; }
+  .win-body{padding:16px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+  .win-title{font-size:22px;font-weight:800}
+  .win-actions{display:flex;gap:10px}
+</style>
+</head>
+<body>
+  <div class="app" id="app">
+    <header>
+      <div class="logos">
+        <img src="images/logo.png" alt="AltDünya">
+      </div>
+      <div>
+        <h1>O mu Bu mu? — En İyi Türk Yemekleri</h1>
+        <div class="meta">32’li turnuva · Görseller /images klasöründen</div>
+      </div>
+      <div class="logos">
+        <img src="images/O Mu Bu Mu.png" alt="O Mu Bu Mu">
+      </div>
+    </header>
+
+    <div class="intro" id="intro">
+      <div class="intro-logos">
+        <img src="images/logo.png" alt="AltDünya">
+        <img src="images/O Mu Bu Mu.png" alt="O Mu Bu Mu">
+      </div>
+      <div class="hero"></div>
+      <h2>En İyi Türk Yemekleri — 32’li Turnuva</h2>
+      <p style="color:#bfc1d6">32 yemek → 16 → 8 → 4 → 2 → <b>Şampiyon</b>. Kartlara tıklayıp seçimini yap.</p>
+      <div style="margin-top:10px;display:flex;justify-content:center;gap:10px;flex-wrap:wrap">
+        <button class="btn" id="howBtn" type="button">Kurallar</button>
+        <button class="btn primary" id="startBtn" type="button">Turnuvayı Başlat</button>
+      </div>
+    </div>
+
+    <main>
+      <div class="status">
+        <div>
+          <div class="round" id="roundTitle">Turnuva beklemede</div>
+          <div class="desc" id="roundDesc">Başlat düğmesine basın</div>
+        </div>
+        <div class="progress"><div class="bar" id="bar"></div></div>
+      </div>
+
+      <div class="match" id="match"></div>
+
+      <div class="controls">
+        <button class="btn" id="resetBtn" type="button" disabled>Seçimi Temizle</button>
+        <div style="flex:1"></div>
+        <button class="btn" id="backBtn" type="button" disabled>Önceki Eşleşme</button>
+        <button class="btn primary" id="nextBtn" type="button" disabled>Sonraki Eşleşme</button>
+      </div>
+    </main>
+
+    <div class="winner" id="winner">
+      <div class="win-card">
+        <div class="win-hero" id="winHero">Görsel yok</div>
+        <div class="win-body">
+          <div class="win-title" id="winTitle">Şampiyon</div>
+          <div class="win-actions">
+            <button class="btn" id="replayBtn" type="button">Baştan Oyna</button>
+            <button class="btn primary" id="closeWinnerBtn" type="button">Kapat</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script>
+const ITEMS = [
+  { name:'İskender Kebap', img:'resim_1.jpg' },{ name:'Adana Kebap', img:'resim_2.jpg' },
+  { name:'Urfa Kebap', img:'resim_3.jpg' },{ name:'Döner', img:'resim_4.jpg' },
+  { name:'Lahmacun', img:'resim_5.jpg' },{ name:'Pide (Kıymalı)', img:'resim_6.jpg' },
+  { name:'Pide (Kuşbaşılı)', img:'resim_7.jpg' },{ name:'Mantı', img:'resim_8.jpg' },
+  { name:'Kuru Fasulye + Pilav', img:'resim_9.jpg' },{ name:'Pilav Üstü Tavuk', img:'resim_10.jpg' },
+  { name:'İçli Köfte', img:'resim_11.jpg' },{ name:'Yaprak Sarma', img:'resim_12.jpg' },
+  { name:'Tavuk Şiş', img:'resim_13.jpg' },{ name:'Hamsi Tava', img:'resim_14.jpg' },
+  { name:'Balık Ekmek', img:'resim_15.jpg' },{ name:'Su Böreği', img:'resim_16.jpg' },
+  { name:'Beyti Kebabı', img:'resim_17.jpg' },{ name:'Etli Nohut + Pilav', img:'resim_18.jpg' },
+  { name:'Izgara Köfte', img:'resim_19.jpg' },{ name:'Tavuk Kanat (ızgara)', img:'resim_20.jpg' },
+  { name:'Kuzu Şiş', img:'resim_21.jpg' },{ name:'Kavurma', img:'resim_22.jpg' },
+  { name:'Et Sote', img:'resim_23.jpg' },{ name:'Piliç Çevirme', img:'resim_24.jpg' },
+  { name:'Fırında Makarna', img:'resim_25.jpg' },{ name:'Biber Dolması (Etli)', img:'resim_26.jpg' },
+  { name:'Tantuni', img:'resim_27.jpg' },{ name:'Pirzola', img:'resim_28.jpg' },
+  { name:'Çiğ Köfte', img:'resim_29.jpg' },{ name:'Kokoreç', img:'resim_30.jpg' },
+  { name:'Kumpir', img:'resim_31.jpg' },{ name:'Bonfile', img:'resim_32.jpg' }
+];
+
+const $ = s => document.querySelector(s);
+const $$ = s => document.querySelectorAll(s);
+const shuffle = a => a.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(x=>x[1]);
+function chunkPairs(list){ const out=[]; for(let i=0;i<list.length;i+=2){ out.push([list[i], list[i+1]]); } return out; }
+
+let roundIndex = -1, rounds = [], pairIndex = 0, selections = {}, currentPair = null, history = [];
+
+function roundLabel(i){ return ["1. Tur (32)","2. Tur (Son 16)","Çeyrek Final","Yarı Final","Final"][i] || "Tur"; }
+
+function updateHeader(){
+  if(roundIndex < 0){
+    $('#roundTitle').textContent = 'Turnuva beklemede';
+    $('#roundDesc').textContent = 'Başlat düğmesine basın';
+    $('#bar').style.width = '0%';
+    return;
+  }
+  const pairs = rounds[roundIndex].length;
+  $('#roundTitle').textContent = roundLabel(roundIndex);
+  $('#roundDesc').textContent = `${pairs*2} yemek → ${pairs} eşleşme`;
+  $('#bar').style.width = (pairIndex / pairs) * 100 + '%';
+}
+
+function cardTemplate(item, side){
+  const key = `r${roundIndex}-p${pairIndex}`;
+  const selected = selections[key]?.name === item.name;
+  return `<div class="card ${selected ? 'selected' : ''}" data-side="${side}">
+    <div class="thumb" style="background-image:url('images/${item.img}')"></div>
+    <div class="label"><div class="name">${item.name}</div><div class="tag">Seçmek için tıkla</div></div>
+  </div>`;
+}
+
+function renderMatch(){
+  const pair = rounds[roundIndex][pairIndex];
+  currentPair = pair;
+  $('#match').innerHTML = `${cardTemplate(pair[0],'A')}<div class="vs">VS</div>${cardTemplate(pair[1],'B')}`;
+  $$('#match .card').forEach(c => c.addEventListener('click', () => select(c.dataset.side)));
+  $('#nextBtn').disabled = !selections[`r${roundIndex}-p${pairIndex}`];
+  $('#resetBtn').disabled = !selections[`r${roundIndex}-p${pairIndex}`];
+  $('#backBtn').disabled = history.length===0;
+}
+
+function render(){ updateHeader(); renderMatch(); }
+
+function select(side){
+  const key = `r${roundIndex}-p${pairIndex}`;
+  selections[key] = side === 'A' ? currentPair[0] : currentPair[1];
+  renderMatch();
+}
+
+function clearSelection(){
+  delete selections[`r${roundIndex}-p${pairIndex}`];
+  renderMatch();
+}
+
+function next(){
+  const key = `r${roundIndex}-p${pairIndex}`;
+  const totalPairs = rounds[roundIndex].length;
+  if(!selections[key]) return;
+  history.push({roundIndex, pairIndex});
+  pairIndex++;
+  if(pairIndex >= totalPairs){
+    const winners = [];
+    for(let i=0;i<totalPairs;i++){ winners.push(selections[`r${roundIndex}-p${i}`]); }
+    if(winners.length === 1){ showWinner(winners[0]); return; }
+    // IMPORTANT: Shuffle winners before creating next round pairs
+    const winnersShuffled = shuffle(winners);
+    rounds.push(chunkPairs(winnersShuffled));
+    roundIndex++; pairIndex = 0;
+  }
+  render();
+}
+
+function back(){
+  if(history.length===0) return;
+  const prev = history.pop();
+  roundIndex = prev.roundIndex; pairIndex = prev.pairIndex;
+  render();
+}
+
+function showWinner(item){
+  $('#winTitle').textContent = `Şampiyon: ${item.name}`;
+  const hero = $('#winHero');
+  hero.style.backgroundImage = `url('images/${item.img}')`;
+  hero.textContent = '';
+  hero.classList.add('has-image');
+  $('#winner').classList.add('visible');
+  $('#bar').style.width = '100%';
+}
+
+function startTournament(){
+  document.getElementById('intro').classList.add('hidden');
+  const shuffled = shuffle([...ITEMS]);
+  rounds = [chunkPairs(shuffled)];
+  roundIndex = 0; pairIndex = 0; selections = {}; history = [];
+  render();
+  document.getElementById('nextBtn').disabled = true;
+  document.getElementById('resetBtn').disabled = true;
+  document.getElementById('backBtn').disabled = true;
+}
+
+document.getElementById('startBtn').addEventListener('click', startTournament);
+document.getElementById('howBtn').addEventListener('click', () => alert('Kurallar:\n• Her eşleşmede bir yemek seç.\n• Kazanan bir sonraki tura geçer.\n• 32 → 16 → 8 → 4 → 2 → Şampiyon.'));
+document.getElementById('nextBtn').addEventListener('click', next);
+document.getElementById('backBtn').addEventListener('click', back);
+document.getElementById('resetBtn').addEventListener('click', clearSelection);
+document.getElementById('replayBtn')?.addEventListener('click', () => location.reload());
+document.getElementById('closeWinnerBtn')?.addEventListener('click', () => document.getElementById('winner').classList.remove('visible'));
+</script>
+</body>
+</html>
